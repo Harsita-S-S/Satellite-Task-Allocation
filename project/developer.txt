@@ -1,0 +1,16 @@
+commit: Phase 1 Data Models and Problem Generator
+
+- Created the core data structures (`Task`, `Satellite`, `Instance`, `Result`) in `include/models.hpp`.
+- Defined the generator interface in `include/generator.hpp`.
+- Implemented the random problem generator in `src/generator.cpp` to scale to any number of tasks/satellites.
+- Used a tightness multiplier to calculate and scale satellite capacities relative to total required resources.
+
+commit: Phase 1 Updates (Models and Generator refinements)
+
+- Added start_time, value_history, and initialized defaults in Result.
+- Added EPS constant and documented assumptions in models.hpp.
+- Implemented window sorting and overlapping merge in generator.cpp.
+- Ensured all capability IDs (1 to 5) are covered across satellites.
+- Added guards for invalid inputs in generator (throws invalid_argument).
+- Agreed Convention: Start times will be explicitly stored in Result (stored explicitly).
+- Agreed Convention: Feasibility loops will iterate over all windows (no assumption of exactly 2 windows) and double comparisons will use EPS.
