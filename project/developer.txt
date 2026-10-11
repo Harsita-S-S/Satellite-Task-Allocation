@@ -14,3 +14,16 @@ commit: Phase 1 Updates (Models and Generator refinements)
 - Added guards for invalid inputs in generator (throws invalid_argument).
 - Agreed Convention: Start times will be explicitly stored in Result (stored explicitly).
 - Agreed Convention: Feasibility loops will iterate over all windows (no assumption of exactly 2 windows) and double comparisons will use EPS.
+
+commit: Phase 2 Feasibility Checks and Result Validator
+
+* Implemented can_perform to check required capabilities and individual energy/storage limits.
+* Implemented can_add to check combined resource limits and task scheduling feasibility.
+* Added earliest-deadline-first scheduling across satellite observation windows.
+* Implemented validate to check task/satellite IDs, capabilities, start times, observation windows, deadlines, overlapping tasks, resource budgets, reported resource usage, and total value.
+* Added feasibility tests covering valid assignments and invalid constraints.
+* Verification: all 16 feasibility tests passed with exit code 0.
+
+Limitation:
+
+* can_add uses an earliest-deadline-first scheduling heuristic. It can reject a feasible set of tasks if another ordering would have worked.
