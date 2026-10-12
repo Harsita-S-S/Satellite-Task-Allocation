@@ -1,12 +1,26 @@
-commit: Phase 1 Data Models and Problem Generator
+Phase 1: data models and problem generator
 
-- Created the core data structures (`Task`, `Satellite`, `Instance`, `Result`) in `include/models.hpp`.
-- Defined the generator interface in `include/generator.hpp`.
-- Implemented the random problem generator in `src/generator.cpp` to scale to any number of tasks/satellites.
-- Used a tightness multiplier to calculate and scale satellite capacities relative to total required resources.
+models.hpp
+- Task, Satellite, Instance, Result as plain structs
+- Result includes start_time and value_history
+- Default values for total_value, runtime_ms, seed
+- Shared EPS constant (1e-9)
+- Comments: satellite id == index, windows sorted and
+  non-overlapping, no energy recharge or storage downlink
 
-commit: Phase 1 Updates (Models and Generator refinements)
+generator.hpp / generator.cpp
+- generate_instance(num_tasks, num_sats, seed, tightness)
+- Random tasks: value, deadline, duration, energy, storage,
+  required capability
+- Satellites: energy and storage scaled by tightness,
+  1-3 capabilities, up to 2 time windows (sorted, merged
+  if overlapping)
+- Every capability ID is covered by at least one satellite
+- Guards for num_sats <= 0 and tightness <= 0
+- Seeded with std::mt19937, so the same seed gives the same
+  instance
 
+<<<<<<< Updated upstream
 - Added start_time, value_history, and initialized defaults in Result.
 - Added EPS constant and documented assumptions in models.hpp.
 - Implemented window sorting and overlapping merge in generator.cpp.
@@ -27,3 +41,7 @@ commit: Phase 2 Feasibility Checks and Result Validator
 Limitation:
 
 * can_add uses an earliest-deadline-first scheduling heuristic. It can reject a feasible set of tasks if another ordering would have worked.
+=======
+-Note: ranges are hardcoded; a config struct is planned for
+Phase 6.
+>>>>>>> Stashed changes
