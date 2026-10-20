@@ -12,6 +12,7 @@ add_library(satellite_core
     src/solvers/dp.cpp
     src/solvers/matching.cpp
     src/solvers/exact.cpp
+    src/solvers/game.cpp
 )
 target_include_directories(satellite_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_compile_options(satellite_core PRIVATE -Wall -Wextra)
@@ -33,4 +34,8 @@ if(BUILD_TESTING)
     add_executable(test_dp_matching tests/test_dp_matching.cpp)
     target_link_libraries(test_dp_matching PRIVATE satellite_core)
     add_test(NAME dp_matching_exact COMMAND test_dp_matching)
+
+    add_executable(test_game tests/test_game.cpp)
+    target_link_libraries(test_game PRIVATE satellite_core)
+    add_test(NAME game COMMAND test_game)
 endif()

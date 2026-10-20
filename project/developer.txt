@@ -19,8 +19,6 @@ generator.hpp / generator.cpp
 - Guards for num_sats <= 0 and tightness <= 0
 - Seeded with std::mt19937, so the same seed gives the same
   instance
-
-<<<<<<< Updated upstream
 - Added start_time, value_history, and initialized defaults in Result.
 - Added EPS constant and documented assumptions in models.hpp.
 - Implemented window sorting and overlapping merge in generator.cpp.
@@ -41,7 +39,58 @@ commit: Phase 2 Feasibility Checks and Result Validator
 Limitation:
 
 * can_add uses an earliest-deadline-first scheduling heuristic. It can reject a feasible set of tasks if another ordering would have worked.
-=======
--Note: ranges are hardcoded; a config struct is planned for
-Phase 6.
->>>>>>> Stashed changes
+
+commit:Phase 3: Greedy algorithm
+
+
+greedy.hpp / greedy.cpp
+- solve_greedy(const Instance&) returns a Result.
+- Tasks sorted by value / energy_cost (highest first); ties broken
+  by higher value, then lower id.
+- Each task goes to the first satellite where can_add passes,
+  otherwise it stays unassigned.
+- Records total_value, runtime_ms (std::chrono), start_time,
+  energy_used, storage_used and value_history.
+- Output passes validate.
+- greedy.cpp has its own copy of the EDF scheduling to compute start
+  times, because feasibility.cpp keeps its helper private. If that
+  policy changes, update the copy.
+
+test_greedy.cpp
+- Hand-made case, no eligible satellite, empty instance, and
+  generated instances (all pass validate).
+
+Limitation: gives a feasible solution, not an optimal one (inherits
+the EDF limitation of can_add).
+
+commit: Phase 5 Game-Theoretic Algorithm (Person A)
+
+game.hpp / game.cpp
+- FR5.1 Satellite strategies: Strategy (vector<int> task IDs) and
+  StrategyProfile; is_valid_strategy verifies capability, energy,
+  storage, and EDF time window / deadline feasibility.
+- FR5.2 Utilities: Marginal contribution utility U_i(s_i, s_{-i}) =
+  TotalValue(s_i, s_{-i}) - TotalValue(empty, s_{-i}) as an exact
+  potential game model; also supports direct won-tasks payoff.
+- FR5.3 Task-conflict rules: resolve_conflicts handles multiple claimants
+  for the same task (Priority by satellite ID, Highest Efficiency,
+  or Reject All). Contested tasks tracked explicitly.
+- FR5.4 Best-response updates: best_response computes the optimal
+  feasible subset of eligible tasks (exact branch-and-bound for <=16
+  candidate tasks; greedy knapsack + 1-swap local search for larger sets).
+- FR5.5 Convergence condition: Gauss-Seidel sequential best-response
+  dynamics with monotonic potential increase; terminates when no
+  satellite can strictly improve utility by more than EPS, or upon
+  reaching max_iterations cap. Records iteration count and converged flag.
+- FR5.6 Equilibrium verification: verify_equilibrium and
+  is_nash_equilibrium verify that no satellite has a profitable unilateral
+  deviation, returning diagnosis details and profitable deviation bundle.
+- Final allocation satisfies all feasibility constraints and passes validate().
+
+test_game.cpp
+- Unit tests for FR5.1 strategy validity, FR5.2 marginal utilities,
+  FR5.3 conflict resolution, FR5.4 best-response updates, FR5.5 convergence,
+  and FR5.6 equilibrium verification (detects non-equilibrium deviations
+  and confirms Nash equilibrium).
+- End-to-end tests on hand-made instances, empty instances, incompatible
+  capabilities, and seeded random generated instances (all pass validate()).
